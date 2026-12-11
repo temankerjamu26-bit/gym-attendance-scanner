@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#17324d">
+<title>MK GYM — SANDBOX V4.2</title>
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<style>
+:root{--navy:#17324d;--bg:#f2f4f7;--muted:#64748b}
+*{box-sizing:border-box}body{margin:0;padding:18px;background:var(--bg);color:#17212b;font-family:Arial,sans-serif}
+.wrap{max-width:620px;margin:auto}.card{background:#fff;border-radius:18px;padding:20px;margin-bottom:16px;box-shadow:0 5px 18px #0f172a12}
+h1{margin:0 0 5px;color:var(--navy);font-size:24px}.sub{margin:0 0 18px;color:var(--muted);font-size:14px}
+label{display:block;margin:13px 0 6px;font-size:14px;font-weight:700}
+input,select{width:100%;padding:13px 14px;border:1px solid #cbd5e1;border-radius:10px;font-size:16px;background:#fff}
+button{width:100%;border:0;border-radius:10px;padding:14px;margin-top:12px;background:var(--navy);color:white;font-size:15px;font-weight:700;cursor:pointer}
+button.secondary{background:#e7edf3;color:var(--navy)}button:disabled{opacity:.6;cursor:wait}
+#reader{width:100%;overflow:hidden;border-radius:12px}.result{display:none;padding:17px;margin-top:14px;border-radius:12px;text-align:center}
+.result.good{display:block;background:#e8f7ee;color:#166534}.result.bad{display:block;background:#fdecec;color:#b42318}
+.result .name{font-size:21px;font-weight:700;margin-bottom:7px}.result .status{font-size:15px;font-weight:700}
+.hint{color:var(--muted);font-size:13px;line-height:1.5;margin:14px 0 0}.small{color:var(--muted);font-size:12px;text-align:center;margin-top:12px}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap"><section class="card">
+<h1>GYM ATTENDANCE — SANDBOX</h1><p style="color:#b45309;font-weight:bold">KHUSUS PENGUJIAN · DATA DUMMY</p><p class="sub">Scan QR member untuk mencatat kehadiran</p>
+<label for="admin">Nama admin</label><input id="admin" type="text" maxlength="60" placeholder="Contoh: Admin Pagi" autocomplete="name">
+<label for="pin">PIN scanner</label><input id="pin" type="password" autocomplete="off" inputmode="numeric" placeholder="Masukkan PIN dari owner">
+<label for="camera">Pilih kamera</label><select id="camera"><option value="">Kamera akan dideteksi saat mulai scan</option></select>
+<button id="startBtn" type="button">📷 BUKA KAMERA &amp; MULAI SCAN</button>
+<button id="stopBtn" class="secondary hidden" type="button">HENTIKAN KAMERA</button>
+<div id="reader" class="hidden" style="margin-top:16px"></div>
+<div id="result" class="result" role="status" aria-live="polite"></div>
+<button id="nextBtn" class="secondary hidden" type="button">SCAN MEMBER BERIKUTNYA</button>
+<p class="hint">Gunakan halaman HTTPS ini melalui Chrome atau Edge. Saat pertama kali menekan tombol mulai, browser akan meminta izin kamera. Pilih kamera belakang pada HP jika tersedia.</p>
+<p class="small">MK GYM · SANDBOX V4.2</p>
+</section></div>
+<script>
+const API_URL='ISI_URL_WEB_APP_SANDBOX';
+function apiReady(){return /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(API_URL);}
+function randomHex(n){return Array.from(crypto.getRandomValues(new Uint8Array(n)),b=>b.toString(16).padStart(2,'0')).join('');}
+let scanner=null,busy=false,availableCameras=[];
+const $=id=>document.getElementById(id),startBtn=$('startBtn'),stopBtn=$('stopBtn'),nextBtn=$('nextBtn'),reader=$('reader'),resultBox=$('result'),cameraSelect=$('camera');
+function showResult(ok,title,message){
+ resultBox.className='result '+(ok?'good':'bad');resultBox.innerHTML='';
+ const name=document.createElement('div');name.className='name';name.textContent=title|| (ok?'BERHASIL':'GAGAL');
+ const status=document.createElement('div');status.className='status';status.textContent=message||'';resultBox.append(name,status);
+}
+function clearResult(){resultBox.className='result';resultBox.textContent='';}
+async function stopScanner(){
+ if(scanner){try{if(scanner.isScanning)await scanner.stop();await scanner.clear();}catch(e){}scanner=null;}
+ reader.classList.add('hidden');stopBtn.classList.add('hidden');startBtn.classList.remove('hidden');nextBtn.classList.add('hidden');
+}
+async function startScanner(){
+ if(busy||startBtn.disabled)return;
+ if(!apiReady()){showResult(false,"SANDBOX","URL API SANDBOX belum dikonfigurasi.");return;}
+ if(!$('pin').value.trim()){showResult(false,'ADMIN','PIN scanner wajib diisi.');return;}
+ if(!window.isSecureContext||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){showResult(false,'BROWSER','Akses kamera memerlukan HTTPS dan browser yang mendukung kamera.');return;}
+ startBtn.disabled=true;startBtn.textContent='MEMBUKA KAMERA...';clearResult();
+ try{
+  // Meminta izin langsung sebagai respons terhadap klik pengguna.
+  const stream=await navigator.mediaDevices.getUserMedia({video:true,audio:false});
+  stream.getTracks().forEach(track=>track.stop());
+  availableCameras=await Html5Qrcode.getCameras();
+  if(!availableCameras.length)throw new Error('Browser tidak menemukan kamera. Periksa sambungan webcam atau izin perangkat.');
+  const previousCamera=cameraSelect.value;
+  cameraSelect.innerHTML='';
+  availableCameras.forEach((cam,i)=>{const op=document.createElement('option');op.value=cam.id;op.textContent=cam.label||('Kamera '+(i+1));cameraSelect.appendChild(op);});
+  const rear=availableCameras.find(cam=>/back|rear|environment|belakang/i.test(cam.label||''));if(availableCameras.some(c=>c.id===previousCamera))cameraSelect.value=previousCamera;else if(rear)cameraSelect.value=rear.id;
+  scanner=new Html5Qrcode('reader');reader.classList.remove('hidden');
+  await scanner.start(cameraSelect.value||availableCameras[0].id,{fps:10,qrbox:{width:240,height:240},aspectRatio:1.0},text=>handleScan(text),()=>{});
+  startBtn.classList.add('hidden');stopBtn.classList.remove('hidden');nextBtn.classList.add('hidden');
+ }catch(error){await stopScanner();showResult(false,'KAMERA GAGAL',(error.name?error.name+': ':'')+(error.message||String(error)));}
+ finally{startBtn.disabled=false;startBtn.textContent='📷 BUKA KAMERA & MULAI SCAN';}
+}
+function jsonpResult(requestId,resultKey,timeoutMs=8000){
+ return new Promise((resolve,reject)=>{
+  const cb='gymcb_'+randomHex(12),script=document.createElement('script');let finished=false;
+  const cleanup=()=>{if(finished)return;finished=true;clearTimeout(timer);delete window[cb];script.remove();};
+  const timer=setTimeout(()=>{cleanup();reject(new Error('Waktu tunggu hasil dari server habis.'));},timeoutMs);
+  window[cb]=data=>{cleanup();resolve(data);};script.onerror=()=>{cleanup();reject(new Error('Tidak dapat mengambil hasil dari server Apps Script.'));};
+  const url=new URL(API_URL);url.searchParams.set('action','result');url.searchParams.set('requestId',requestId);url.searchParams.set('resultKey',resultKey);url.searchParams.set('callback',cb);script.src=url.toString();document.head.appendChild(script);
+ });
+}
+async function waitForResult(id,key){
+ const start=Date.now();while(Date.now()-start<25000){const data=await jsonpResult(id,key);if(data&&!data.pending)return data;await new Promise(r=>setTimeout(r,1000));}
+ throw new Error('Hasil belum diterima. Periksa ATTENDANCE sebelum scan ulang.');
+}
+async function handleScan(token){
+ if(busy)return;busy=true;showResult(true,'QR TERBACA','Memeriksa data member...');
+ try{
+  await stopScanner();
+  const id=randomHex(16), key=randomHex(32);
+  const body=new URLSearchParams();body.set('requestId',id);body.set('resultKey',key);body.set('qrToken',token);body.set('pin',$('pin').value.trim());body.set('adminName',$('admin').value.trim()||'Admin');
+  // POST no-cors: hasil dibaca terpisah melalui endpoint JSONP.
+  await fetch(API_URL,{method:'POST',mode:'no-cors',body});
+  const data=await waitForResult(id,key);if(data.code==='INVALID_PIN'||data.code==='RATE_LIMIT')$('pin').value='';showResult(!!data.ok,data.name||data.code||(data.ok?'BERHASIL':'GAGAL'),data.status||data.message||'');
+ }catch(error){showResult(false,'GAGAL MEMPROSES QR','Status absensi belum pasti. Periksa ATTENDANCE sebelum scan ulang.');}
+ finally{busy=false;nextBtn.classList.remove('hidden');}
+}
+startBtn.addEventListener('click',startScanner);stopBtn.addEventListener('click',stopScanner);
+nextBtn.addEventListener('click',async()=>{clearResult();await startScanner();});
+cameraSelect.addEventListener('change',async()=>{if(scanner&&scanner.isScanning){await stopScanner();await startScanner();}});
+</script>
+</body></html>
