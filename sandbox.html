@@ -38,7 +38,7 @@ button.secondary{background:#e7edf3;color:var(--navy)}button:disabled{opacity:.6
 <p class="small">MK GYM · SANDBOX V4.2</p>
 </section></div>
 <script>
-const API_URL='ISI_URL_WEB_APP_SANDBOX';
+const API_URL = 'https://script.google.com/macros/s/AKfycbyBGHX2ShEER2-mS0jbqy35ANr8hxJpabh0Dr2SXntgl_XoVkZCwn-sgCbFIaQ6hFSTeA/exec';
 function apiReady(){return /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(API_URL);}
 function randomHex(n){return Array.from(crypto.getRandomValues(new Uint8Array(n)),b=>b.toString(16).padStart(2,'0')).join('');}
 let scanner=null,busy=false,availableCameras=[];
