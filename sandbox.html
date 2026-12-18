@@ -1998,5 +1998,30 @@ empty('Cari member dummy untuk memulai.');syncPage();
 })();
 </script>
 <!-- END MK GYM STEP 7E.3B -->
-
+<style>
+#page-members .pm-query {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 12px;
+}
+#page-members .pm-query .pm-btn {
+  width: auto;
+  min-width: 170px;
+  margin: 0;
+}
+#page-members .pm-query .pm-label {
+  min-width: 0;
+  margin: 0;
+}
+@media (max-width: 650px) {
+  #page-members .pm-query {
+    grid-template-columns: 1fr;
+  }
+  #page-members .pm-query .pm-btn {
+    width: 100%;
+    min-width: 0;
+  }
+}
+</style>
 </body></html>
