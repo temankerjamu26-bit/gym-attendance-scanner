@@ -21,6 +21,19 @@ button:disabled,select:disabled,input:disabled{opacity:.55;cursor:not-allowed}
 body{padding:0;background:#101722;font-family:Arial,system-ui,sans-serif}.shell{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:100vh}.sidebar{padding:24px 16px;background:#0d131e;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:8px}.logo-line{display:flex;align-items:center;gap:10px;margin-bottom:14px}.logo-line img{width:52px;height:52px;border-radius:9px;object-fit:contain}.logo-line b{font-size:14px;color:#f6e3b5;line-height:1.4}.logo-line small{display:block;color:#aebacc;font-size:11px;margin-top:4px}
 .nav{display:grid;gap:5px}.nav button,.mobile-nav button{margin:0;text-align:left;background:transparent;color:#b9c4d3;border:1px solid transparent;min-height:44px;padding:12px 10px;font-size:13px}.nav button[aria-current="page"],.mobile-nav button[aria-current="page"]{background:#262c34;border-color:#6d5833;color:#f7d88d}.sidebar .hint{margin-top:auto}.main{min-width:0}.topbar{padding:18px 30px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;align-items:center;background:#141d2b}.topbar h2{margin:0;font-size:17px}.topbar button{width:auto;margin:0;font-size:12px;min-height:40px;padding:10px 13px}.notice{background:#302a1e;color:#f5d996;border-bottom:1px solid #6d5833;padding:10px 30px;font-size:12px;line-height:1.5}.content{max-width:1080px;margin:auto;padding:32px 30px 64px}.content h1{font-size:29px;margin:0 0 8px}.content h2{font-size:19px;margin:24px 0 10px}.section-copy{color:var(--muted);line-height:1.6;margin:0 0 22px;font-size:14px}.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.tile{display:block;text-align:left;border:1px solid var(--line);border-radius:15px;background:var(--panel);color:#f0f3f8;margin:0;padding:21px;min-height:112px;letter-spacing:0}.tile b{display:block;font-size:18px;margin-bottom:8px}.tile span{display:block;font-size:12px;color:#aebacc;font-weight:400;line-height:1.5}.tile.primary{background:linear-gradient(110deg,#e8cb89,#bd944d);border-color:#e5c47d;color:#231b11}.tile.primary span{color:#42331b}.tile:hover{border-color:var(--gold)}.card{max-width:580px;margin:0 auto;background:#172233;border:1px solid #3c4a5a}.card input,.card select{background:#101722;border-color:#455568}.class-panel{background:#111b29;border-color:#43536a}.info-panel{max-width:760px;background:#172233;border:1px solid var(--line);border-radius:16px;padding:24px}.info-panel p,.info-panel li{font-size:14px;color:#d0d9e6;line-height:1.7}.info-panel button{max-width:270px}.info-panel code{overflow-wrap:anywhere}.mobile-nav{display:none}.topbar .mobile-logo{display:none}.warn{color:#f5d996;font-size:13px}
 @media(max-width:700px){.shell{display:block}.sidebar{display:none}.topbar{padding:12px 14px;position:sticky;top:0;z-index:5}.topbar .mobile-logo{display:block;width:37px;height:37px;border-radius:7px}.topbar h2{font-size:14px;margin-right:auto}.topbar button{padding:8px;font-size:10px}.notice{padding:10px 14px}.content{padding:23px 14px 98px}.content h1{font-size:24px}.tiles{gap:9px}.tile{min-height:108px;padding:14px}.tile b{font-size:15px}.tile span{font-size:11px}.card{padding:17px}.mobile-nav{position:fixed;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));bottom:0;left:0;right:0;z-index:6;background:#121b28;border-top:1px solid var(--line);padding:5px 4px max(6px,env(safe-area-inset-bottom));gap:2px}.mobile-nav button{text-align:center;font-size:11px;padding:7px 2px;min-height:48px}.mobile-nav button span{display:block;font-size:17px;margin-bottom:3px}.info-panel{padding:18px}} 
+
+.session-schedule{margin:15px 0 7px}
+.session-heading{font-size:13px;color:#e8e9ec;margin:0 0 7px!important;letter-spacing:0}
+.session-rows{list-style:none;margin:0;padding:0;display:grid;gap:7px}
+.session-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;padding:10px 11px;background:#152132;border:1px solid #38485c;border-radius:9px}
+.session-row-text{min-width:0;overflow-wrap:anywhere}
+.session-row-name{font-size:13px;line-height:1.45;font-weight:700;color:#f0f3f8}
+.session-row-detail{color:#adbccf;font-size:11px;line-height:1.5;margin:3px 0 0}
+.session-state{font-size:10px;font-weight:700;border-radius:6px;padding:5px 7px;white-space:nowrap;background:#273445;color:#c2ccda}
+.session-state.open{color:#b5eccb;background:#18392c;border:1px solid #376a4e}
+.session-state.future{color:#f2d28c;background:#352e20;border:1px solid #6d5833}
+.session-state.closed{color:#b1becd;background:#273445;border:1px solid #42546a}
+@media(max-width:360px){.session-row{padding:8px;gap:6px}.session-state{font-size:9px;padding:4px 5px}}
 </style>
 </head>
 <body>
@@ -41,6 +54,10 @@ body{padding:0;background:#101722;font-family:Arial,system-ui,sans-serif}.shell{
 <div id="classPanel" class="class-panel hidden">
 <button id="loadSessions" type="button" class="secondary">MUAT SESI HARI INI</button>
 <p id="sessionClock" class="hint" role="status">Masukkan PIN lalu muat sesi.</p>
+<div id="sessionSchedule" class="session-schedule hidden">
+<h2 class="session-heading">Jadwal hari ini</h2>
+<ul id="sessionRows" class="session-rows" aria-label="Daftar jadwal kelas hari ini"></ul>
+</div>
 <label for="classSession">Pilih sesi kelas</label>
 <select id="classSession" disabled><option value="">Pilih sesi yang dibuka</option></select>
 <p id="sessionInfo" class="hint"></p>
@@ -85,6 +102,7 @@ function controls(){
 }
 function resetSessions(){
  sessions=[];sessionSelect.replaceChildren(new Option('Pilih sesi yang dibuka',''));
+ $('sessionRows').replaceChildren();$('sessionSchedule').classList.add('hidden');
  $('sessionInfo').textContent='';$('sessionClock').textContent='Masukkan PIN lalu muat sesi.';
  $('loadSessions').textContent='MUAT SESI HARI INI';controls();
 }
@@ -96,10 +114,21 @@ function setMode(v){
 function renderSessions(data){
  sessions=Array.isArray(data.sessions)?data.sessions:[];
  sessionSelect.replaceChildren(new Option('Pilih sesi yang dibuka',''));
- const labels={OPEN:'BUKA',FUTURE:'BELUM BUKA',CLOSED:'SELESAI'};
+ const labels={OPEN:'TERBUKA',FUTURE:'BELUM BUKA',CLOSED:'SELESAI'};
+ const statusClass={OPEN:'open',FUTURE:'future',CLOSED:'closed'};
+ const rows=$('sessionRows');rows.replaceChildren();
+ $('sessionSchedule').classList.toggle('hidden',sessions.length===0);
  sessions.forEach(s=>{
-  const op=new Option(s.from+'–'+s.to+' | '+s.name+' · '+s.instructor+' | '+(labels[s.status]||'TUTUP'),s.id);
+  const label=labels[s.status]||'TUTUP';
+  const op=new Option(s.from+'–'+s.to+' | '+s.name+' · '+s.instructor+' | '+label,s.id);
   op.disabled=s.status!=='OPEN';sessionSelect.add(op);
+  const row=document.createElement('li');row.className='session-row';
+  const body=document.createElement('div');body.className='session-row-text';
+  const name=document.createElement('div');name.className='session-row-name';name.textContent=s.name||'Kelas';
+  const detail=document.createElement('div');detail.className='session-row-detail';detail.textContent=s.from+'–'+s.to+' WITA · '+(s.instructor||'Instruktur belum tersedia');
+  body.append(name,detail);
+  const badge=document.createElement('span');badge.className='session-state '+(statusClass[s.status]||'closed');badge.textContent=label;
+  row.append(body,badge);rows.append(row);
  });
  $('sessionClock').textContent='Server: '+data.today+' · '+data.time+' WITA. '+(sessions.length?sessions.length+' sesi hari ini.':'Tidak ada sesi hari ini.');
  $('sessionInfo').textContent=sessions.some(s=>s.status==='OPEN')?'Pilih sesi sesuai kelas dan instruktur.':'Belum ada sesi yang dapat menerima check-in. Muat ulang saat jadwal dibuka.';
