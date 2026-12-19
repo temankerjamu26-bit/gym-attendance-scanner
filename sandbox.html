@@ -2147,7 +2147,7 @@ host.innerHTML=`
 </section>`;
 let mode='GYM_NEW',wantedMode='GYM_NEW',config=null,auth=null,selected=null,pending=null,epoch=0,active=false,photoData='',photoJob=0,photoBusy=false;
 const renew=()=>mode.endsWith('_RENEW'),cl=()=>mode.startsWith('CLASS_');
-const view=()=>!host.classList.contains('hidden')&&!document.hidden;
+const view=()=>!host.classList.contains('hidden');
 function note(text,kind=''){
  const e=el('message');e.textContent=text;e.className='m7-note'+(kind?' m7-'+kind:'');e.hidden=!text;
 }
