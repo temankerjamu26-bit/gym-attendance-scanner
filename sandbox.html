@@ -2024,4 +2024,357 @@ empty('Cari member dummy untuk memulai.');syncPage();
   }
 }
 </style>
+	<!-- MK GYM V4.4 STEP 7F.3 | ADD ONCE immediately before the last closing BODY tag of sandbox.html.
+     DO NOT replace the existing portal. DO NOT change API_URL / SANDBOX_URL / index.html. -->
+<style>
+#page-membership [hidden]{display:none!important}
+#page-membership .m7-panel{background:#182332;border:1px solid #354358;border-radius:14px;padding:18px;min-width:0}
+#page-membership .m7-panel h2{font-size:18px;margin:0 0 13px;color:#f4f5f8}
+#page-membership .m7-label{display:grid;min-width:0;gap:7px;font-size:11px;letter-spacing:.8px;font-weight:700;color:#e7cb8a;text-transform:uppercase;margin:0}
+#page-membership .m7-input{color:#f4f5f8;background:#101823;border:1px solid #536176;border-radius:9px;width:100%;min-width:0;min-height:44px;padding:10px 12px;font:14px/1.4 Arial,sans-serif;letter-spacing:0;text-transform:none}
+#page-membership textarea.m7-input{resize:vertical;min-height:65px}
+#page-membership .m7-input:focus-visible,#page-membership .m7-btn:focus-visible{outline:2px solid #e8cd8b;outline-offset:3px}
+#page-membership .m7-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+#page-membership .m7-wide{grid-column:1/-1}
+#page-membership .m7-auth{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:12px;align-items:end}
+#page-membership .m7-btn{width:auto;min-height:44px;min-width:0;font-size:12px;line-height:1.4;font-weight:800;letter-spacing:.25px;margin:0;padding:10px 16px;border:1px solid transparent;border-radius:9px;background:#dbb972;color:#171310;white-space:normal}
+#page-membership .m7-btn.m7-secondary{background:#263343;color:#f1f4f8;border:1px solid #4a5869}
+#page-membership .m7-btn.m7-fill{width:100%;margin-top:14px}
+#page-membership .m7-btn:disabled{opacity:.55;cursor:not-allowed}
+#page-membership .m7-modes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:16px 0}
+#page-membership .m7-modes .m7-btn{width:100%;background:#202b3a;color:#e3e8ef;border-color:#3e4e61}
+#page-membership .m7-modes .m7-btn[aria-pressed="true"]{background:#d9b871;border-color:#e5c989;color:#171310}
+#page-membership .m7-columns{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:14px;align-items:start}
+#page-membership .m7-note{padding:12px;border:1px solid #4c5b6c;border-radius:9px;background:#172232;font-size:13px;line-height:1.55;color:#d1dae6;white-space:pre-line;overflow-wrap:anywhere}
+#page-membership .m7-note.m7-good{background:#1a3428;border-color:#456d53;color:#a5ecc0}
+#page-membership .m7-note.m7-bad{background:#351f24;border-color:#884e50;color:#ffb7b3}
+#page-membership .m7-note.m7-lock{background:#302a20;border-color:#695735;color:#ebd49b}
+#page-membership #m7-message{margin:12px 0}
+#page-membership .m7-muted{font-size:12px;line-height:1.5;color:#b7c4d6;margin:4px 0}
+#page-membership .m7-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:13px 0 0;color:#d8e0ea;font-size:13px}
+#page-membership .m7-query{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:end}
+#page-membership .m7-results{display:grid;gap:8px;margin:10px 0}
+#page-membership .m7-result{display:block;text-align:left;width:100%;border:1px solid #435368;border-radius:9px;background:#101a28;color:#edf3fa;padding:11px;margin:0;line-height:1.45;overflow-wrap:anywhere}
+#page-membership .m7-result small{display:block;color:#b9c6d8;font-weight:400;margin-top:3px}
+#page-membership #m7-search-area{border-bottom:1px solid #354358;padding-bottom:15px;margin-bottom:16px}
+#page-membership #m7-fields{border:0;padding:0;margin:0;min-width:0}
+#page-membership #m7-photo-view{display:block;width:96px;max-height:125px;object-fit:cover;border-radius:8px;border:1px solid #4d5967}
+#page-membership .m7-line{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:10px 0;border-bottom:1px solid #324256;font-size:13px;line-height:1.5}
+#page-membership .m7-line span{color:#b9c6d6;flex:1}
+#page-membership .m7-line b{color:#f2f5fa;text-align:right;max-width:65%;overflow-wrap:anywhere}
+#page-membership .m7-total{font-size:28px;font-weight:800;color:#f4d38d;overflow-wrap:anywhere;margin:5px 0 16px;letter-spacing:-.5px}
+#page-membership #m7-history{margin-top:8px;max-height:160px;overflow:auto}
+#page-membership #m7-history div{padding:7px 0;border-bottom:1px solid #354358;font-size:12px;overflow-wrap:anywhere;color:#b9c6d6}
+@media(max-width:1000px){#page-membership .m7-auth{grid-template-columns:repeat(2,minmax(0,1fr))}#page-membership .m7-auth>.m7-btn{grid-column:1/-1}}
+@media(max-width:820px){#page-membership .m7-columns{grid-template-columns:1fr}#page-membership .m7-modes{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){#page-membership .m7-panel{padding:13px}#page-membership .m7-auth,#page-membership .m7-grid{grid-template-columns:1fr}#page-membership .m7-query{grid-template-columns:minmax(0,1fr) auto}#page-membership .m7-query .m7-btn{padding:9px 12px}}
+</style>
+<script>
+(function(){
+'use strict';
+const host=document.getElementById('page-membership');
+if(!host||host.dataset.m7Installed)return;host.dataset.m7Installed='1';
+const el=id=>document.getElementById('m7-'+id);
+const PROD_ID='AKfycbzDjwMCNyDTVtXlLkjRmRmeBpAPZNun-UNdOHF9261QlZkhQ0iASghVJHZpZcL-N0vn1w';
+const TITLES={GYM_NEW:'Daftar Member Baru Gym',GYM_RENEW:'Perpanjang Membership Gym',CLASS_NEW:'Daftar Member Baru Kelas',CLASS_RENEW:'Perpanjang Membership Kelas'};
+const CLASS_LABELS={'CLS-02W':'2 sesi / minggu','CLS-03W':'3 sesi / minggu','CLS-01M':'1 bulan + akses Gym'};
+const GYM_IDS=['GYM-01D','GYM-01M','GYM-03M','GYM-06M','GYM-12M'];
+const DUMMY=/^TEST7C(?:\s|$)/i, ID=/^GYM-\d{5,}$/;
+const money=n=>new Intl.NumberFormat('id-ID',{style:'currency',currency:'IDR',maximumFractionDigits:0}).format(n);
+const show=(id,on)=>{el(id).hidden=!on;};
+host.innerHTML=`
+<h1>Membership</h1>
+<p class="section-copy">Pendaftaran dan perpanjangan membership Gym &amp; Kelas · SANDBOX, hanya data TEST7C.</p>
+<section class="m7-panel" id="m7-login">
+<form id="m7-auth-form" autocomplete="off" class="m7-auth">
+<label class="m7-label">Nama admin<input class="m7-input" id="m7-admin" maxlength="60" required autocomplete="off" placeholder="Nama admin"></label>
+<label class="m7-label">PIN scanner SANDBOX<input class="m7-input" id="m7-pin" type="password" required maxlength="1024" autocomplete="off" placeholder="PIN scanner"></label>
+<button class="m7-btn" id="m7-auth-btn" type="submit">MUAT PAKET</button>
+</form>
+</section>
+<div id="m7-message" class="m7-note" role="status" aria-live="polite" hidden></div>
+<section id="m7-app" hidden>
+<div class="m7-toolbar"><strong id="m7-operator"></strong><button type="button" class="m7-btn m7-secondary" id="m7-logout">Ganti admin / PIN</button></div>
+<nav aria-label="Mode membership" class="m7-modes">
+<button class="m7-btn" type="button" data-m7-mode="GYM_NEW">GYM BARU</button>
+<button class="m7-btn" type="button" data-m7-mode="GYM_RENEW">GYM RENEWAL</button>
+<button class="m7-btn" type="button" data-m7-mode="CLASS_NEW">KELAS BARU</button>
+<button class="m7-btn" type="button" data-m7-mode="CLASS_RENEW">KELAS RENEWAL</button>
+</nav>
+<div class="m7-columns">
+<section class="m7-panel">
+<h2 id="m7-mode-title"></h2>
+<section id="m7-search-area" hidden>
+<div class="m7-query"><label class="m7-label">Cari member dummy<input class="m7-input" id="m7-search" maxlength="100" placeholder="TEST7C atau GYM-00017"></label><button class="m7-btn" id="m7-search-btn" type="button">CARI</button></div>
+<div class="m7-results" id="m7-results"></div>
+<div class="m7-note" id="m7-selected" hidden></div>
+<div id="m7-history" hidden></div>
+</section>
+<form id="m7-form" autocomplete="off">
+<fieldset id="m7-fields" disabled><div class="m7-grid">
+<label class="m7-label m7-wide" id="m7-name-field">Nama member dummy<input class="m7-input" id="m7-name" maxlength="100" required placeholder="TEST7C GYM BARU"></label>
+<label class="m7-label m7-wide" id="m7-phone-field">Nomor HP dummy<input class="m7-input" id="m7-phone" type="tel" inputmode="tel" maxlength="30" required placeholder="08xxxxxxxxxx"></label>
+<label class="m7-label m7-wide" id="m7-class-field" hidden>Kelas &amp; instruktur<select class="m7-input" id="m7-class"></select></label>
+<label class="m7-label m7-wide">Paket membership<select class="m7-input" id="m7-package" required></select></label>
+<div class="m7-note m7-wide" id="m7-schedule" hidden></div>
+<label class="m7-label">Tanggal mulai<input class="m7-input" id="m7-start" type="date" required></label>
+<label class="m7-label">Metode pembayaran<select class="m7-input" id="m7-method" required><option value="">Pilih metode</option><option>CASH</option><option>TRANSFER</option><option>QRIS</option></select></label>
+<div id="m7-verify" class="m7-wide m7-grid" hidden>
+<div class="m7-note m7-lock m7-wide">Status biaya admin belum terverifikasi. Gunakan bukti atau konfirmasi Owner.</div>
+<label class="m7-label m7-wide">Verifikasi biaya admin<select class="m7-input" id="m7-verification"><option value="">Pilih status</option><option>SUDAH BAYAR</option><option>BELUM BAYAR</option></select></label>
+<label class="m7-label m7-wide">Sumber konfirmasi<input class="m7-input" id="m7-evidence" maxlength="200" placeholder="Bukti pembayaran / konfirmasi Owner"></label>
+</div>
+<label class="m7-label m7-wide" id="m7-photo-field">Foto dummy (opsional)<input class="m7-input" id="m7-photo" type="file" accept="image/jpeg,image/png,image/webp"><span class="m7-muted" id="m7-photo-info">JPG, PNG, WebP · kompres JPEG otomatis maksimal 2 MiB.</span><img id="m7-photo-view" alt="Preview foto dummy" hidden></label>
+<label class="m7-label m7-wide">Catatan (opsional)<textarea class="m7-input" id="m7-notes" maxlength="300" rows="2"></textarea></label>
+</div></fieldset>
+<button type="submit" class="m7-btn m7-fill" id="m7-preview" disabled>HITUNG / PREVIEW MEMBERSHIP</button>
+</form>
+</section>
+<section class="m7-panel" id="m7-pay">
+<h2>Rincian Pembayaran</h2>
+<p class="m7-muted" id="m7-empty">Isi data dan klik Preview untuk menghitung biaya serta tanggal expired dari backend.</p>
+<div id="m7-summary" hidden>
+<div id="m7-lines"></div>
+<div class="m7-line"><span>Harga paket</span><b id="m7-price"></b></div>
+<div class="m7-line"><span>Biaya admin</span><b id="m7-fee"></b></div>
+<p class="m7-muted" style="margin-top:12px">Total pembayaran simulasi</p>
+<div class="m7-total" id="m7-total"></div>
+</div>
+<div class="m7-note m7-lock" style="margin-top:12px">Preview saja. Penyimpanan dan pembayaran sungguhan masih terkunci.</div>
+<button type="button" class="m7-btn m7-fill" id="m7-save" disabled>SIMPAN TERKUNCI</button>
+</section>
+</div>
+</section>`;
+let mode='GYM_NEW',wantedMode='GYM_NEW',config=null,auth=null,selected=null,pending=null,epoch=0,active=false,photoData='',photoJob=0,photoBusy=false;
+const renew=()=>mode.endsWith('_RENEW'),cl=()=>mode.startsWith('CLASS_');
+const view=()=>!host.classList.contains('hidden')&&!document.hidden;
+function note(text,kind=''){
+ const e=el('message');e.textContent=text;e.className='m7-note'+(kind?' m7-'+kind:'');e.hidden=!text;
+}
+function safeEndpoint(){
+ if(location.origin!=='https://temankerjamu26-bit.github.io'||location.pathname!=='/gym-attendance-scanner/sandbox.html'||
+    typeof apiReady!=='function'||!apiReady()||typeof API_URL!=='string')return false;
+ try{const u=new URL(API_URL);return u.origin==='https://script.google.com'&&/^\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(u.pathname)&&!u.pathname.includes(PROD_ID)&&!u.search&&!u.hash;}catch(e){return false;}
+}
+function reqId(){return Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');}
+async function rpc(op,raw,a,signal,m=mode){
+ if(!safeEndpoint())throw Error('Buka link GitHub Pages SANDBOX yang benar. Jangan gunakan Production.');
+ if(!['init','search','detail','preview'].includes(op))throw Error('Penyimpanan masih terkunci.');
+ const id=reqId(),body=new URLSearchParams({action:'PORTAL_MEMBERSHIP_V44',op,mode:m,adminName:a.adminName,pin:a.pin,payload:JSON.stringify(raw),requestId:id});
+ const r=await fetch(API_URL,{method:'POST',credentials:'omit',redirect:'follow',body,signal});
+ if(!r.ok)throw Error('Koneksi gagal. Periksa deployment SANDBOX.');
+ if(!String(r.headers.get('content-type')||'').toLowerCase().includes('json'))throw Error('Backend belum menggunakan STEP 7F.2. Periksa deployment SANDBOX.');
+ const result=await r.json();
+ if(!result||result.api!=='MK_PORTAL_MEMBERSHIP_V44'||result.requestId!==id)throw Error('Respons bukan layanan Membership SANDBOX. Periksa deployment.');
+ if(result.ok!==true){
+  const codes={INVALID_PIN:'PIN scanner salah.',RATE_LIMIT:'Terlalu banyak percobaan. Coba lagi nanti.',INVALID_REQUEST:'Request atau isian tidak valid.',SYSTEM_ERROR:'Backend Membership SANDBOX belum siap.',NOT_CONFIGURED:'PIN scanner belum siap.'};
+  const e=Error(result.code==='PREVIEW_REJECTED'||result.code==='POSSIBLE_DUPLICATE'?String(result.message||'Preview ditolak.').slice(0,240):codes[result.code]||'Akses membership ditolak.');
+  e.code=result.code;throw e;
+ }
+ return result;
+}
+function options(id,list,placeholder){
+ const s=el(id);s.replaceChildren(new Option(placeholder,''));list.forEach(([v,l])=>s.append(new Option(l,v)));
+}
+function resetPhoto(){
+ photoJob++;photoData='';photoBusy=false;el('photo').value='';el('photo-view').removeAttribute('src');show('photo-view',false);
+ el('photo-info').textContent='JPG, PNG, WebP · kompres JPEG otomatis maksimal 2 MiB.';
+}
+function invalidate(){el('lines').replaceChildren();el('price').textContent='';el('fee').textContent='';el('total').textContent='';show('summary',false);show('empty',true);}
+function clearSelection(){
+ selected=null;el('selected').textContent='';show('selected',false);el('history').replaceChildren();show('history',false);show('verify',false);
+ el('verification').value='';el('evidence').value='';el('verification').required=false;el('evidence').required=false;
+ el('start').readOnly=false;el('start').removeAttribute('min');el('start').value=config?.today||'';el('class').disabled=false;el('package').disabled=false;
+ if(renew()){el('class').value='';options('package',[],'Pilih member dahulu');show('schedule',false);}
+ invalidate();
+}
+function controls(){
+ const busy=!!pending,ready=!!config&&!!auth&&(!renew()||!!selected&&!selected.blocked&&(cl()||selected.packages?.length>0));
+ for(const id of ['admin','pin','auth-btn','search','search-btn','logout'])el(id).disabled=busy;
+ el('fields').disabled=busy||!ready;el('preview').disabled=busy||photoBusy||!ready;el('save').disabled=true;
+ host.querySelectorAll('[data-m7-mode]').forEach(b=>{b.disabled=busy;b.setAttribute('aria-pressed',String(b.dataset.m7Mode===mode));});
+ el('results').querySelectorAll('button').forEach(b=>b.disabled=busy);
+}
+function classPackages(wanted=''){
+ const c=config?.classes.find(x=>x.classId===el('class').value);
+ options('package',c?c.packages.map(p=>[p.id,(CLASS_LABELS[p.id]||p.id)+' — '+money(p.price)]):[],'Pilih paket kelas');
+ if(wanted)el('package').value=wanted;
+ el('schedule').textContent=c?c.schedules.map(s=>s.day+' · '+s.from+'–'+s.to+' WITA').join('\n'):'';
+ show('schedule',!!c);
+}
+function resetMode(m){
+ if(!config||!Object.prototype.hasOwnProperty.call(TITLES,m))return;
+ mode=m;wantedMode=m;el('form').reset();resetPhoto();clearSelection();el('results').replaceChildren();el('search').value='';
+ el('mode-title').textContent=TITLES[m];show('search-area',renew());show('name-field',!renew());show('phone-field',!renew());show('photo-field',!renew());show('class-field',cl());
+ el('name').required=!renew();el('phone').required=!renew();el('class').required=cl();
+ el('name').placeholder=cl()?'TEST7C KELAS BARU':'TEST7C GYM BARU';
+ if(cl()){options('class',config.classes.map(c=>[c.classId,c.name+' — '+c.instructor]),'Pilih kelas & instruktur');classPackages();}
+ else options('package',renew()?[]:config.regular.map(p=>[p.packageId,p.packageName+' — '+money(p.price)]),'Pilih paket Gym');
+ el('start').value=config.today;invalidate();note('');controls();
+}
+function cancel(){epoch++;if(pending)pending.abort();pending=null;resetPhoto();}
+function clearAll(){
+ cancel();auth=null;config=null;selected=null;
+ el('auth-form').reset();el('form').reset();el('admin').value='';el('pin').value='';el('search').value='';el('results').replaceChildren();el('operator').textContent='';
+ clearSelection();el('name').value='';el('phone').value='';el('notes').value='';el('schedule').textContent='';show('schedule',false);
+ options('class',[],'Pilih kelas');options('package',[],'Pilih paket');show('app',false);show('login',true);note('');controls();
+}
+function copyCredentials(){
+ el('admin').value=document.getElementById('admin')?.value||'';el('pin').value=document.getElementById('pin')?.value||'';
+}
+function storeCredentials(a){
+ const admin=document.getElementById('admin'),pin=document.getElementById('pin');
+ if(admin)admin.value=a.adminName;if(pin){pin.value=a.pin;pin.dispatchEvent(new Event('input',{bubbles:true}));}
+}
+function failure(e,a){
+ const msg=e?.name==='AbortError'?'Permintaan dibatalkan atau koneksi terlalu lama.':String(e?.message||'Operasi gagal.');
+ if(['INVALID_PIN','RATE_LIMIT','NOT_CONFIGURED'].includes(e?.code)){
+  const scannerPin=document.getElementById('pin');if(scannerPin&&scannerPin.value===a?.pin){scannerPin.value='';scannerPin.dispatchEvent(new Event('input',{bubbles:true}));}
+  clearAll();el('admin').value=a?.adminName||'';
+ }
+ note(msg,'bad');
+}
+async function run(op,raw,onSuccess,a=auth,m=mode){
+ if(pending||!view()||!a)return;
+ const ticket=++epoch,controller=new AbortController();pending=controller;const timer=setTimeout(()=>controller.abort(),60000);controls();
+ note(op==='init'?'Memuat konfigurasi membership…':op==='preview'?'Menghitung rincian pembayaran…':'Membaca data dummy…');
+ try{const r=await rpc(op,raw,a,controller.signal,m);if(ticket!==epoch||!view()||controller.signal.aborted)return;onSuccess(r);}
+ catch(e){if(ticket===epoch&&view())failure(e,a);}
+ finally{clearTimeout(timer);if(ticket===epoch){pending=null;controls();}}
+}
+function validateConfig(r){
+ if(r.writeEnabled!==false||!/^\d{4}-\d{2}-\d{2}$/.test(r.today)||!Array.isArray(r.regular)||!Array.isArray(r.classes)||
+    r.regular.length!==5||!r.regular.every(p=>GYM_IDS.includes(p.packageId)&&p.memberType==='REGULAR GYM'&&Number.isSafeInteger(p.price))||
+    !r.classes.length||!r.classes.every(c=>/^CLS-\d{3}$/.test(c.classId)&&Array.isArray(c.packages)&&Array.isArray(c.schedules)&&c.packages.every(p=>Object.prototype.hasOwnProperty.call(CLASS_LABELS,p.id)&&Number.isSafeInteger(p.price))))throw Error('Konfigurasi membership SANDBOX tidak sesuai.');
+ return r;
+}
+el('auth-form').addEventListener('submit',e=>{
+ e.preventDefault();const a={adminName:el('admin').value.trim(),pin:el('pin').value};if(!a.adminName||!a.pin){note('Isi nama admin dan PIN scanner.','bad');return;}
+ void run('init',null,r=>{config=validateConfig(r);auth=a;storeCredentials(a);el('pin').value='';el('operator').textContent='Admin: '+a.adminName;show('login',false);show('app',true);resetMode(wantedMode);note('Paket membership berhasil dimuat.','good');},a,wantedMode);
+});
+el('logout').addEventListener('click',()=>{const n=auth?.adminName||'';clearAll();el('admin').value=n;});
+host.querySelectorAll('[data-m7-mode]').forEach(b=>b.addEventListener('click',()=>{if(!pending)resetMode(b.dataset.m7Mode);}));
+el('class').addEventListener('change',()=>{classPackages();invalidate();});
+function search(){
+ if(pending||!renew()||!auth)return;const q=el('search').value.trim();
+ if(q.length<2||(!/^TEST7C/i.test(q)&&!ID.test(q.toUpperCase()))){note('Cari nama berawalan TEST7C atau Member ID dummy lengkap.','bad');return;}
+ clearSelection();el('results').replaceChildren();controls();
+ void run('search',q,r=>{
+  if(!Array.isArray(r.matches)||r.matches.length>25||!r.matches.every(m=>m&&DUMMY.test(m.memberName)&&ID.test(m.memberId)))throw Error('Respons pencarian tidak sesuai profil dummy.');
+  if(!r.matches.length){note('Tidak ada member TEST7C yang cocok.');return;}
+  for(const m of r.matches){const b=document.createElement('button');b.className='m7-result';b.type='button';b.textContent=m.memberName;const sub=document.createElement('small');sub.textContent=m.memberId+' · '+m.packageName+' · '+m.status;b.append(sub);b.addEventListener('click',()=>detail(m.memberId));el('results').append(b);}
+  note('Pilih member dari hasil pencarian.','good');
+ });
+}
+el('search-btn').addEventListener('click',search);
+el('search').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();search();}});
+el('search').addEventListener('input',()=>{if(!pending){clearSelection();el('results').replaceChildren();controls();}});
+function detail(id){
+ if(pending||!ID.test(id)||!renew())return;
+ clearSelection();controls();
+ void run('detail',id,d=>{
+  const m=d.member;
+  if(!m||m.memberId!==id||!DUMMY.test(m.memberName))throw Error('Detail bukan profil dummy yang dipilih.');
+  if(!cl()&&!Array.isArray(d.packages))throw Error('Paket renewal tidak valid.');
+  selected=d;
+  // textContent only; no historical financial values or transaction IDs.
+  el('selected').textContent=m.memberName+' · '+m.memberId+'\n'+m.packageName+' · '+m.status+'\nExpired '+(m.expiryDate||'—')+' · Admin: '+m.adminStatus+(d.blocked?'\n'+d.blocked:'');show('selected',true);
+  el('history').replaceChildren();
+  for(const row of (d.history?.entries||[]).slice(0,20)){const x=document.createElement('div');x.textContent=(row.type||'')+' · '+row.packageName+' · '+(row.startDate||'—')+' – '+(row.expiryDate||'—');el('history').append(x);}
+  show('history',el('history').children.length>0);
+  if(cl()){
+   el('class').value=d.latest?.classId||'';classPackages(d.latest?.packageId||'');
+   el('class').disabled=!!d.fixed;el('package').disabled=!!d.fixed;el('start').readOnly=!!d.fixed;
+   el('start').min=d.earliest||'';el('start').value=d.suggestedStart||config.today;
+  }else{
+   options('package',d.packages.map(p=>[p.packageId,p.packageName+' — '+money(p.price)]),'Pilih paket Gym');
+   const same=d.packages.find(p=>p.packageName===m.packageName);if(same)el('package').value=same.packageId;
+   el('start').readOnly=m.status==='ACTIVE';el('start').min=d.earliestStart||'';el('start').value=d.suggestedStart||config.today;
+   const needs=m.adminStatus==='BELUM TERVERIFIKASI';show('verify',needs);el('verification').required=needs;el('evidence').required=needs;
+  }
+  if(d.blocked||(!cl()&&!d.packages.length))note(d.blocked||'Member tidak memenuhi aturan renewal Gym.','bad');
+  else note('Member terpilih. Lengkapi data renewal.','good');
+ });
+}
+async function compress(file){
+ if(!file||!file.size||file.size>40*1024*1024||!['image/jpeg','image/png','image/webp'].includes(file.type))throw Error('Pilih JPG, PNG, atau WebP maksimal 40 MB.');
+ const url=URL.createObjectURL(file);
+ try{
+  const img=new Image();await new Promise((res,rej)=>{img.onload=res;img.onerror=()=>rej(Error('Foto tidak dapat dibaca.'));img.src=url;});
+  if(!img.naturalWidth||!img.naturalHeight)throw Error('Dimensi foto tidak valid.');
+  const scale=Math.min(1,1080/Math.max(img.naturalWidth,img.naturalHeight)),c=document.createElement('canvas');
+  c.width=Math.max(1,Math.round(img.naturalWidth*scale));c.height=Math.max(1,Math.round(img.naturalHeight*scale));const g=c.getContext('2d');
+  g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(img,0,0,c.width,c.height);
+  for(const q of [.9,.8,.65,.5,.35]){
+   const blob=await new Promise(res=>c.toBlob(res,'image/jpeg',q));
+   if(blob&&blob.type==='image/jpeg'&&blob.size>0&&blob.size<=2097152){
+    const data=await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result));r.onerror=()=>rej(Error('Foto gagal dibaca.'));r.readAsDataURL(blob);});
+    return {data,size:blob.size};
+   }
+  }
+  throw Error('Kompresi foto gagal. Pilih foto lain.');
+ }finally{URL.revokeObjectURL(url);}
+}
+el('photo').addEventListener('change',async()=>{
+ const file=el('photo').files[0],job=++photoJob;photoData='';show('photo-view',false);el('photo-view').removeAttribute('src');invalidate();
+ if(!file){photoBusy=false;controls();return;}
+ photoBusy=true;el('photo-info').textContent='Mengompres foto…';controls();
+ try{const r=await compress(file);if(job!==photoJob||!view())return;photoData=r.data;el('photo-view').src=r.data;show('photo-view',true);el('photo-info').textContent='JPEG siap: '+Math.ceil(r.size/1024)+' KiB.';}
+ catch(e){if(job===photoJob&&view()){el('photo').value='';el('photo-info').textContent=e.message;note(e.message,'bad');}}
+ finally{if(job===photoJob){photoBusy=false;controls();}}
+});
+el('form').addEventListener('input',e=>{if(e.target!==el('photo'))invalidate();});
+el('form').addEventListener('change',e=>{if(e.target!==el('photo'))invalidate();});
+function payload(){
+ const v={packageId:el('package').value,startDate:el('start').value,paymentMethod:el('method').value,notes:el('notes').value.trim(),requestId:reqId().toUpperCase()};
+ if(!v.packageId||!v.startDate||!v.paymentMethod)throw Error('Pilih paket, tanggal mulai dan metode pembayaran.');
+ if(renew()){
+  if(!selected||selected.blocked)throw Error('Pilih member dummy yang memenuhi syarat.');
+  v.memberId=selected.member.memberId;
+  if(!cl()){v.adminVerification=el('verification').value;v.adminEvidence=el('evidence').value.trim();}
+ }else{
+  v.memberName=el('name').value.trim();v.phone=el('phone').value;v.photoData=photoData;
+  if(!DUMMY.test(v.memberName))throw Error('Nama member SANDBOX harus diawali TEST7C.');
+ }
+ if(cl()){v.classId=el('class').value;if(!v.classId)throw Error('Pilih kelas dan instruktur.');}
+ return v;
+}
+function renderPreview(r,d){
+ const p=r.preview;
+ if(!p||p.ok!==true||!DUMMY.test(p.memberName)||![p.packagePrice,p.adminCharge,p.totalPayment].every(Number.isSafeInteger)||
+    p.packagePrice<=0||p.adminCharge<0||p.totalPayment!==p.packagePrice+p.adminCharge||!r.quote||!/^\d{4}-\d{2}-\d{2}$/.test(p.expiryDate))throw Error('Rincian pembayaran tidak valid.');
+ if(renew()&&p.memberId!==d.memberId)throw Error('Rincian bukan member yang dipilih.');
+ const items=[['Nama',p.memberName],['Paket',p.packageName],['Mulai',p.startDate],['Expired',p.expiryDate],['Metode',p.paymentMethod]];
+ if(p.memberId||p.memberIdPreview)items.unshift(['Member ID',p.memberId||p.memberIdPreview+' (preview)']);
+ if(p.className)items.push(['Kelas',p.className+' · '+p.instructor],['Kuota mingguan',p.weeklyLimit==null?'Unlimited':p.weeklyLimit+' sesi'],['Total kuota',p.totalQuota==null?'Unlimited':p.totalQuota+' sesi'],['Akses Gym',p.gymAccess?'Ya':'Tidak']);
+ el('lines').replaceChildren();for(const [k,v] of items){const line=document.createElement('div'),l=document.createElement('span'),b=document.createElement('b');line.className='m7-line';l.textContent=k;b.textContent=String(v??'—');line.append(l,b);el('lines').append(line);}
+ el('price').textContent=money(p.packagePrice);el('fee').textContent=money(p.adminCharge);el('total').textContent=money(p.totalPayment);show('empty',false);show('summary',true);
+ note('Preview berhasil. Belum ada transaksi atau data yang disimpan.','good');
+ if(window.innerWidth<821)el('pay').scrollIntoView({block:'start',behavior:'smooth'});
+}
+el('form').addEventListener('submit',e=>{
+ e.preventDefault();if(pending||photoBusy||!auth||el('preview').disabled)return;invalidate();
+ try{const d=payload();void run('preview',d,r=>renderPreview(r,d));}catch(e){note(e.message,'bad');}
+});
+for(const tile of document.querySelectorAll('.tile[data-page="membership"]')){
+ const title=tile.querySelector('b')?.textContent||'';
+ tile.addEventListener('click',()=>{wantedMode=/perpanjang/i.test(title)?'GYM_RENEW':'GYM_NEW';},true);
+ const span=tile.querySelector('span');if(span)span.textContent='Gym & Kelas · preview SANDBOX';
+}
+const banner=document.querySelector('.sandbox-banner')||document.querySelector('.banner')||document.querySelector('.main > .notice');
+if(banner&&banner.textContent.includes('SANDBOX'))banner.textContent='SANDBOX · STEP 7F.3 — Scanner, Data & Kartu Member dan Preview Membership dummy. Simpan membership terkunci.';
+function syncPage(){
+ const now=view();
+ if(now&&!active){active=true;copyCredentials();controls();}
+ else if(!now&&active){active=false;clearAll();wantedMode='GYM_NEW';}
+}
+new MutationObserver(syncPage).observe(host,{attributes:true,attributeFilter:['class']});
+document.getElementById('clearSession')?.addEventListener('click',()=>{clearAll();wantedMode='GYM_NEW';});
+document.addEventListener('visibilitychange',syncPage);
+window.addEventListener('pagehide',clearAll);
+clearAll();syncPage();
+})();
+</script>
+<!-- END MK GYM STEP 7F.3 -->
+
 </body></html>
