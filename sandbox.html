@@ -2024,8 +2024,8 @@ empty('Cari member dummy untuk memulai.');syncPage();
   }
 }
 </style>
-	<!-- MK GYM V4.4 STEP 7F.3 | ADD ONCE immediately before the last closing BODY tag of sandbox.html.
-     DO NOT replace the existing portal. DO NOT change API_URL / SANDBOX_URL / index.html. -->
+	<!-- MK GYM V4.4 STEP 7F.5K | REPLACES ONLY the existing STEP 7F.3 Membership block.
+     DO NOT append twice. DO NOT change API_URL / SANDBOX_URL / index.html. -->
 <style>
 #page-membership [hidden]{display:none!important}
 #page-membership .m7-panel{background:#182332;border:1px solid #354358;border-radius:14px;padding:18px;min-width:0}
@@ -2093,8 +2093,9 @@ host.innerHTML=`
 </form>
 </section>
 <div id="m7-message" class="m7-note" role="status" aria-live="polite" hidden></div>
+<div id="m7-uncertain" class="m7-note m7-lock" role="alert" hidden></div>
 <section id="m7-app" hidden>
-<div class="m7-toolbar"><strong id="m7-operator"></strong><button type="button" class="m7-btn m7-secondary" id="m7-logout">Ganti admin / PIN</button></div>
+<div class="m7-toolbar"><div><strong id="m7-operator"></strong><div class="m7-muted" id="m7-gateway"></div></div><button type="button" class="m7-btn m7-secondary" id="m7-logout">Ganti admin / PIN</button></div>
 <nav aria-label="Mode membership" class="m7-modes">
 <button class="m7-btn" type="button" data-m7-mode="GYM_NEW">GYM BARU</button>
 <button class="m7-btn" type="button" data-m7-mode="GYM_RENEW">GYM RENEWAL</button>
@@ -2140,12 +2141,31 @@ host.innerHTML=`
 <p class="m7-muted" style="margin-top:12px">Total pembayaran simulasi</p>
 <div class="m7-total" id="m7-total"></div>
 </div>
-<div class="m7-note m7-lock" style="margin-top:12px">Preview saja. Penyimpanan dan pembayaran sungguhan masih terkunci.</div>
+<div class="m7-note m7-lock" id="m7-lock-message" style="margin-top:12px">Preview saja. Penyimpanan masih terkunci.</div>
+<label class="m7-note" id="m7-confirm-wrap" style="margin-top:12px;display:flex;align-items:flex-start;gap:10px;cursor:pointer" hidden>
+<input type="checkbox" id="m7-confirm" style="flex:none;width:18px;height:18px;accent-color:#dbb972;margin:2px 0 0">
+<span>Saya mengonfirmasi pembayaran <strong>SIMULASI SANDBOX</strong> telah diterima dan rincian ini sudah benar.</span>
+</label>
 <button type="button" class="m7-btn m7-fill" id="m7-save" disabled>SIMPAN TERKUNCI</button>
 </section>
 </div>
 </section>`;
 let mode='GYM_NEW',wantedMode='GYM_NEW',config=null,auth=null,selected=null,pending=null,epoch=0,active=false,photoData='',photoJob=0,photoBusy=false;
+let reviewed=null,writeInFlight=false;
+const GATEWAY='RENEWAL_7F5H',MARKER_KEY='MK_GYM_SANDBOX_RENEWAL_REVIEW_V44';
+function readMarker(){
+ try{const r=JSON.parse(sessionStorage.getItem(MARKER_KEY)||'null');return r&&ID.test(r.memberId)&&/^TRX-[A-F0-9]{32}$/.test(r.transactionId)?r:null;}catch(e){return null;}
+}
+let unresolved=readMarker();
+function setMarker(r){
+ unresolved=r;
+ try{if(r)sessionStorage.setItem(MARKER_KEY,JSON.stringify(r));else sessionStorage.removeItem(MARKER_KEY);}catch(e){}
+}
+function canSave(){
+ return !!(auth&&config?.gateway===GATEWAY&&config.renewalWriteEnabled===true&&renew()&&
+   reviewed&&reviewed.mode===mode&&reviewed.payload.memberId===selected?.member?.memberId&&!selected.blocked&&
+   !pending&&!writeInFlight&&!photoBusy&&!unresolved&&el('confirm').checked);
+}
 const renew=()=>mode.endsWith('_RENEW'),cl=()=>mode.startsWith('CLASS_');
 const view=()=>!host.classList.contains('hidden');
 function note(text,kind=''){
@@ -2159,18 +2179,21 @@ function safeEndpoint(){
 function reqId(){return Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');}
 async function rpc(op,raw,a,signal,m=mode){
  if(!safeEndpoint())throw Error('Buka link GitHub Pages SANDBOX yang benar. Jangan gunakan Production.');
- if(!['init','search','detail','preview'].includes(op))throw Error('Penyimpanan masih terkunci.');
+ if(!['init','search','detail','preview','submit'].includes(op))throw Error('Aksi tidak diizinkan.');
+ if(op==='submit'&&(!writeInFlight||!m.endsWith('_RENEW')||config?.gateway!==GATEWAY||config.renewalWriteEnabled!==true||raw?.paymentConfirmed!==true))throw Error('Penyimpanan masih terkunci.');
  const id=reqId(),body=new URLSearchParams({action:'PORTAL_MEMBERSHIP_V44',op,mode:m,adminName:a.adminName,pin:a.pin,payload:JSON.stringify(raw),requestId:id});
  const r=await fetch(API_URL,{method:'POST',credentials:'omit',redirect:'follow',body,signal});
  if(!r.ok)throw Error('Koneksi gagal. Periksa deployment SANDBOX.');
- if(!String(r.headers.get('content-type')||'').toLowerCase().includes('json'))throw Error('Backend belum menggunakan STEP 7F.2. Periksa deployment SANDBOX.');
+ if(!String(r.headers.get('content-type')||'').toLowerCase().includes('json'))throw Error('Backend renewal belum terpasang. Periksa deployment SANDBOX.');
  const result=await r.json();
  if(!result||result.api!=='MK_PORTAL_MEMBERSHIP_V44'||result.requestId!==id)throw Error('Respons bukan layanan Membership SANDBOX. Periksa deployment.');
  if(result.ok!==true){
   const codes={INVALID_PIN:'PIN scanner salah.',RATE_LIMIT:'Terlalu banyak percobaan. Coba lagi nanti.',INVALID_REQUEST:'Request atau isian tidak valid.',SYSTEM_ERROR:'Backend Membership SANDBOX belum siap.',NOT_CONFIGURED:'PIN scanner belum siap.'};
-  const e=Error(result.code==='PREVIEW_REJECTED'||result.code==='POSSIBLE_DUPLICATE'?String(result.message||'Preview ditolak.').slice(0,240):codes[result.code]||'Akses membership ditolak.');
+  const known=['PREVIEW_REJECTED','POSSIBLE_DUPLICATE','PENDING_RENEWAL','STALE_PREVIEW','DUPLICATE_REQUEST','RECONCILIATION','WRITE_LOCKED','OVERLAP','SYSTEM_BUSY'];
+  const e=Error(known.includes(result.code)?String(result.message||'Operasi ditolak.').slice(0,240):codes[result.code]||'Akses membership ditolak.');
   e.code=result.code;throw e;
  }
+ if(result.gateway!==GATEWAY)throw Error('Versi backend renewal belum sesuai. Update deployment SANDBOX.');
  return result;
 }
 function options(id,list,placeholder){
@@ -2180,7 +2203,10 @@ function resetPhoto(){
  photoJob++;photoData='';photoBusy=false;el('photo').value='';el('photo-view').removeAttribute('src');show('photo-view',false);
  el('photo-info').textContent='JPG, PNG, WebP · kompres JPEG otomatis maksimal 2 MiB.';
 }
-function invalidate(){el('lines').replaceChildren();el('price').textContent='';el('fee').textContent='';el('total').textContent='';show('summary',false);show('empty',true);}
+function invalidate(){
+ reviewed=null;el('confirm').checked=false;el('save').disabled=true;show('confirm-wrap',false);
+ el('lines').replaceChildren();el('price').textContent='';el('fee').textContent='';el('total').textContent='';show('summary',false);show('empty',true);
+}
 function clearSelection(){
  selected=null;el('selected').textContent='';show('selected',false);el('history').replaceChildren();show('history',false);show('verify',false);
  el('verification').value='';el('evidence').value='';el('verification').required=false;el('evidence').required=false;
@@ -2189,9 +2215,17 @@ function clearSelection(){
  invalidate();
 }
 function controls(){
- const busy=!!pending,ready=!!config&&!!auth&&(!renew()||!!selected&&!selected.blocked&&(cl()||selected.packages?.length>0));
+ const busy=!!pending||writeInFlight,ready=!!config&&!!auth&&(!renew()||!!selected&&!selected.blocked&&(cl()||selected.packages?.length>0));
  for(const id of ['admin','pin','auth-btn','search','search-btn','logout'])el(id).disabled=busy;
- el('fields').disabled=busy||!ready;el('preview').disabled=busy||photoBusy||!ready;el('save').disabled=true;
+ el('fields').disabled=busy||!ready;el('preview').disabled=busy||photoBusy||!ready;
+ const enabled=renew()&&config?.gateway===GATEWAY&&config.renewalWriteEnabled===true;
+ el('gateway').textContent=config?.gateway===GATEWAY?'Backend Renewal terhubung · Simpan '+(config.renewalWriteEnabled?'dummy aktif':'terkunci'):'';
+ el('lock-message').textContent=enabled?'Hanya transaksi dummy TEST7C SANDBOX. Tidak ada pembayaran sungguhan.':renew()?'Penyimpanan renewal masih terkunci.':'Registrasi member baru masih preview saja.';
+ show('confirm-wrap',!!(enabled&&reviewed&&!unresolved));el('confirm').disabled=busy;
+ el('save').textContent=writeInFlight?'MENYIMPAN…':enabled?'SIMPAN RENEWAL DUMMY':'SIMPAN TERKUNCI';
+ el('save').disabled=!canSave();
+ el('uncertain').textContent=unresolved?'Status simpan belum terverifikasi untuk '+unresolved.memberId+' · Ref '+unresolved.transactionId+'. Jangan ulangi pembayaran. Periksa RENEWAL_QUEUE_V44 dan MEMBERSHIP bersama Owner.':'';
+ show('uncertain',!!unresolved);
  host.querySelectorAll('[data-m7-mode]').forEach(b=>{b.disabled=busy;b.setAttribute('aria-pressed',String(b.dataset.m7Mode===mode));});
  el('results').querySelectorAll('button').forEach(b=>b.disabled=busy);
 }
@@ -2203,7 +2237,7 @@ function classPackages(wanted=''){
  show('schedule',!!c);
 }
 function resetMode(m){
- if(!config||!Object.prototype.hasOwnProperty.call(TITLES,m))return;
+ if(writeInFlight||!config||!Object.prototype.hasOwnProperty.call(TITLES,m))return;
  mode=m;wantedMode=m;el('form').reset();resetPhoto();clearSelection();el('results').replaceChildren();el('search').value='';
  el('mode-title').textContent=TITLES[m];show('search-area',renew());show('name-field',!renew());show('phone-field',!renew());show('photo-field',!renew());show('class-field',cl());
  el('name').required=!renew();el('phone').required=!renew();el('class').required=cl();
@@ -2235,7 +2269,7 @@ function failure(e,a){
  note(msg,'bad');
 }
 async function run(op,raw,onSuccess,a=auth,m=mode){
- if(pending||!view()||!a)return;
+ if(pending||writeInFlight||!view()||!a)return;
  const ticket=++epoch,controller=new AbortController();pending=controller;const timer=setTimeout(()=>controller.abort(),60000);controls();
  note(op==='init'?'Memuat konfigurasi membership…':op==='preview'?'Menghitung rincian pembayaran…':'Membaca data dummy…');
  try{const r=await rpc(op,raw,a,controller.signal,m);if(ticket!==epoch||!view()||controller.signal.aborted)return;onSuccess(r);}
@@ -2243,7 +2277,7 @@ async function run(op,raw,onSuccess,a=auth,m=mode){
  finally{clearTimeout(timer);if(ticket===epoch){pending=null;controls();}}
 }
 function validateConfig(r){
- if(r.writeEnabled!==false||!/^\d{4}-\d{2}-\d{2}$/.test(r.today)||!Array.isArray(r.regular)||!Array.isArray(r.classes)||
+ if(r.gateway!==GATEWAY||typeof r.renewalWriteEnabled!=='boolean'||r.writeEnabled!==false||!/^\d{4}-\d{2}-\d{2}$/.test(r.today)||!Array.isArray(r.regular)||!Array.isArray(r.classes)||
     r.regular.length!==5||!r.regular.every(p=>GYM_IDS.includes(p.packageId)&&p.memberType==='REGULAR GYM'&&Number.isSafeInteger(p.price))||
     !r.classes.length||!r.classes.every(c=>/^CLS-\d{3}$/.test(c.classId)&&Array.isArray(c.packages)&&Array.isArray(c.schedules)&&c.packages.every(p=>Object.prototype.hasOwnProperty.call(CLASS_LABELS,p.id)&&Number.isSafeInteger(p.price))))throw Error('Konfigurasi membership SANDBOX tidak sesuai.');
  return r;
@@ -2256,7 +2290,7 @@ el('logout').addEventListener('click',()=>{const n=auth?.adminName||'';clearAll(
 host.querySelectorAll('[data-m7-mode]').forEach(b=>b.addEventListener('click',()=>{if(!pending)resetMode(b.dataset.m7Mode);}));
 el('class').addEventListener('change',()=>{classPackages();invalidate();});
 function search(){
- if(pending||!renew()||!auth)return;const q=el('search').value.trim();
+ if(pending||writeInFlight||!renew()||!auth)return;const q=el('search').value.trim();
  if(q.length<2||(!/^TEST7C/i.test(q)&&!ID.test(q.toUpperCase()))){note('Cari nama berawalan TEST7C atau Member ID dummy lengkap.','bad');return;}
  clearSelection();el('results').replaceChildren();controls();
  void run('search',q,r=>{
@@ -2270,7 +2304,7 @@ el('search-btn').addEventListener('click',search);
 el('search').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();search();}});
 el('search').addEventListener('input',()=>{if(!pending){clearSelection();el('results').replaceChildren();controls();}});
 function detail(id){
- if(pending||!ID.test(id)||!renew())return;
+ if(pending||writeInFlight||!ID.test(id)||!renew())return;
  clearSelection();controls();
  void run('detail',id,d=>{
   const m=d.member;
@@ -2278,7 +2312,7 @@ function detail(id){
   if(!cl()&&!Array.isArray(d.packages))throw Error('Paket renewal tidak valid.');
   selected=d;
   // textContent only; no historical financial values or transaction IDs.
-  el('selected').textContent=m.memberName+' · '+m.memberId+'\n'+m.packageName+' · '+m.status+'\nExpired '+(m.expiryDate||'—')+' · Admin: '+m.adminStatus+(d.blocked?'\n'+d.blocked:'');show('selected',true);
+  el('selected').textContent=m.memberName+' · '+m.memberId+'\n'+m.packageName+' · '+m.status+'\nExpired '+(m.expiryDate||'—')+' · Admin: '+m.adminStatus+(d.pendingRenewal?'\nRenewal '+d.pendingRenewal.status+' · '+d.pendingRenewal.packageName+' · '+d.pendingRenewal.startDate+' – '+d.pendingRenewal.expiryDate:'')+(d.blocked?'\n'+d.blocked:'');show('selected',true);
   el('history').replaceChildren();
   for(const row of (d.history?.entries||[]).slice(0,20)){const x=document.createElement('div');x.textContent=(row.type||'')+' · '+row.packageName+' · '+(row.startDate||'—')+' – '+(row.expiryDate||'—');el('history').append(x);}
   show('history',el('history').children.length>0);
@@ -2343,18 +2377,44 @@ function renderPreview(r,d){
  const p=r.preview;
  if(!p||p.ok!==true||!DUMMY.test(p.memberName)||![p.packagePrice,p.adminCharge,p.totalPayment].every(Number.isSafeInteger)||
     p.packagePrice<=0||p.adminCharge<0||p.totalPayment!==p.packagePrice+p.adminCharge||!r.quote||!/^\d{4}-\d{2}-\d{2}$/.test(p.expiryDate))throw Error('Rincian pembayaran tidak valid.');
- if(renew()&&p.memberId!==d.memberId)throw Error('Rincian bukan member yang dipilih.');
+ if(renew()&&(p.memberId!==d.memberId||!(/^[a-f0-9]{64}$/.test(r.quote))||!(/^[a-f0-9]{64}$/.test(p.fingerprint||''))||typeof p.scheduled!=='boolean'||p.effectiveStart!==d.startDate))throw Error('Rincian renewal tidak valid.');
+ if(typeof r.renewalWriteEnabled==='boolean'&&config)config.renewalWriteEnabled=r.renewalWriteEnabled;
  const items=[['Nama',p.memberName],['Paket',p.packageName],['Mulai',p.startDate],['Expired',p.expiryDate],['Metode',p.paymentMethod]];
  if(p.memberId||p.memberIdPreview)items.unshift(['Member ID',p.memberId||p.memberIdPreview+' (preview)']);
+ if(renew())items.push(['Paket sebelumnya',p.previousPackage],['Expired periode lama',p.previousExpiry],['Aktivasi',p.scheduled?'TERJADWAL — '+p.effectiveStart:'BERLAKU LANGSUNG']);
  if(p.className)items.push(['Kelas',p.className+' · '+p.instructor],['Kuota mingguan',p.weeklyLimit==null?'Unlimited':p.weeklyLimit+' sesi'],['Total kuota',p.totalQuota==null?'Unlimited':p.totalQuota+' sesi'],['Akses Gym',p.gymAccess?'Ya':'Tidak']);
  el('lines').replaceChildren();for(const [k,v] of items){const line=document.createElement('div'),l=document.createElement('span'),b=document.createElement('b');line.className='m7-line';l.textContent=k;b.textContent=String(v??'—');line.append(l,b);el('lines').append(line);}
  el('price').textContent=money(p.packagePrice);el('fee').textContent=money(p.adminCharge);el('total').textContent=money(p.totalPayment);show('empty',false);show('summary',true);
+ if(renew())reviewed={mode,payload:Object.freeze({...d}),quote:r.quote,fingerprint:p.fingerprint,expiryDate:p.expiryDate,scheduled:p.scheduled};
+ el('confirm').checked=false;controls();
  note('Preview berhasil. Belum ada transaksi atau data yang disimpan.','good');
  if(window.innerWidth<821)el('pay').scrollIntoView({block:'start',behavior:'smooth'});
 }
 el('form').addEventListener('submit',e=>{
- e.preventDefault();if(pending||photoBusy||!auth||el('preview').disabled)return;invalidate();
+ e.preventDefault();if(pending||writeInFlight||photoBusy||!auth||el('preview').disabled)return;invalidate();
  try{const d=payload();void run('preview',d,r=>renderPreview(r,d));}catch(e){note(e.message,'bad');}
+});
+el('confirm').addEventListener('change',controls);
+el('save').addEventListener('click',async()=>{
+ if(!canSave()||!view())return;
+ const review=reviewed,a=auth,m=mode,expected='TRX-'+review.payload.requestId;
+ const body={...review.payload,quote:review.quote,fingerprint:review.fingerprint,paymentConfirmed:true};
+ setMarker({memberId:review.payload.memberId,transactionId:expected});
+ writeInFlight=true;controls();note('Menyimpan transaksi simulasi… Jangan tutup halaman atau ulangi pembayaran.');
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),90000);
+ try{
+   const r=await rpc('submit',body,a,controller.signal,m);
+   if(!['PENDING','ACTIVATED'].includes(r.code)||r.transactionId!==expected||r.memberId!==review.payload.memberId||
+     r.startDate!==review.payload.startDate||r.expiryDate!==review.expiryDate||typeof r.scheduled!=='boolean')throw Error('Hasil simpan belum terverifikasi.');
+   setMarker(null);
+   clearSelection();el('results').replaceChildren();
+   if(view())note('Renewal '+(r.code==='PENDING'?'TERSIMPAN · TERJADWAL':'TERSIMPAN · AKTIF')+' — '+r.memberId+' · '+r.startDate+' – '+r.expiryDate+' · Ref '+r.transactionId,'good');
+ }catch(e){
+   // Even a fetch timeout/abort is not proof that the server did not commit.
+   // Do not resend, create a new request ID, or auto-clear the review marker.
+   invalidate();
+   if(view())note('Status simpan belum pasti. '+String(e?.message||'Periksa koneksi.').slice(0,180)+' Jangan ulangi pembayaran; periksa referensi bersama Owner.','bad');
+ }finally{clearTimeout(timer);writeInFlight=false;controls();}
 });
 for(const tile of document.querySelectorAll('.tile[data-page="membership"]')){
  const title=tile.querySelector('b')?.textContent||'';
@@ -2362,7 +2422,7 @@ for(const tile of document.querySelectorAll('.tile[data-page="membership"]')){
  const span=tile.querySelector('span');if(span)span.textContent='Gym & Kelas · preview SANDBOX';
 }
 const banner=document.querySelector('.sandbox-banner')||document.querySelector('.banner')||document.querySelector('.main > .notice');
-if(banner&&banner.textContent.includes('SANDBOX'))banner.textContent='SANDBOX · STEP 7F.3 — Scanner, Data & Kartu Member dan Preview Membership dummy. Simpan membership terkunci.';
+if(banner&&banner.textContent.includes('SANDBOX'))banner.textContent='SANDBOX · STEP 7F.5K — Scanner, Data & Kartu Member, dan Renewal Membership dummy.';
 function syncPage(){
  const now=view();
  if(now&&!active){active=true;copyCredentials();controls();}
@@ -2375,6 +2435,6 @@ window.addEventListener('pagehide',clearAll);
 clearAll();syncPage();
 })();
 </script>
-<!-- END MK GYM STEP 7F.3 -->
+<!-- END MK GYM STEP 7F.5K -->
 
 </body></html>
