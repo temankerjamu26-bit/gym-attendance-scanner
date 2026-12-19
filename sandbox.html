@@ -2284,7 +2284,7 @@ function detail(id){
   show('history',el('history').children.length>0);
   if(cl()){
    el('class').value=d.latest?.classId||'';classPackages(d.latest?.packageId||'');
-   el('class').disabled=!!d.fixed;el('package').disabled=!!d.fixed;el('start').readOnly=!!d.fixed;
+   el('class').disabled=!!d.fixed;el('package').disabled=!!d.fixed;el('start').readOnly=!!d.startFixed;
    el('start').min=d.earliest||'';el('start').value=d.suggestedStart||config.today;
   }else{
    options('package',d.packages.map(p=>[p.packageId,p.packageName+' — '+money(p.price)]),'Pilih paket Gym');
