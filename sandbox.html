@@ -2243,7 +2243,7 @@ function controls(){
  el('save').textContent=writeInFlight?'MENYIMPAN…':enabled?(renew()?'SIMPAN RENEWAL DUMMY':'SIMPAN MEMBER BARU DUMMY'):'SIMPAN TERKUNCI';
  el('save').disabled=!canSave();
  el('uncertain').textContent=unresolved?'Status simpan belum terverifikasi'+(unresolved.memberId?' untuk '+unresolved.memberId:'')+' · Ref '+unresolved.transactionId+'. Jangan ulangi pembayaran. Periksa '+(unresolved.mode.endsWith('_NEW')?'REGISTRATION_JOURNAL_V44':'RENEWAL_QUEUE_V44')+' dan MEMBERSHIP bersama Owner.':'';
- show('uncertain',!!unresolved);
+ show('uncertain',!!unresolved&&!writeInFlight);
  host.querySelectorAll('[data-m7-mode]').forEach(b=>{b.disabled=busy;b.setAttribute('aria-pressed',String(b.dataset.m7Mode===mode));});
  el('results').querySelectorAll('button').forEach(b=>b.disabled=busy);
 }
