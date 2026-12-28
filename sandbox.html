@@ -2024,7 +2024,7 @@ empty('Cari member dummy untuk memulai.');syncPage();
   }
 }
 </style>
-	<!-- MK GYM V4.4 STEP 7F.5K | REPLACES ONLY the existing STEP 7F.3 Membership block.
+	<!-- MK GYM V4.4 STEP 7F.6D | REPLACES ONLY the existing STEP 7F.5K Membership block.
      DO NOT append twice. DO NOT change API_URL / SANDBOX_URL / index.html. -->
 <style>
 #page-membership [hidden]{display:none!important}
@@ -2154,16 +2154,29 @@ let mode='GYM_NEW',wantedMode='GYM_NEW',config=null,auth=null,selected=null,pend
 let reviewed=null,writeInFlight=false;
 const GATEWAY='RENEWAL_7F5H',MARKER_KEY='MK_GYM_SANDBOX_RENEWAL_REVIEW_V44';
 function readMarker(){
- try{const r=JSON.parse(sessionStorage.getItem(MARKER_KEY)||'null');return r&&ID.test(r.memberId)&&/^TRX-[A-F0-9]{32}$/.test(r.transactionId)?r:null;}catch(e){return null;}
+ try{
+  const r=JSON.parse(sessionStorage.getItem(MARKER_KEY)||'null');
+  if(!r||!/^TRX-[A-F0-9]{32}$/.test(r.transactionId))return null;
+  if(['GYM_NEW','CLASS_NEW'].includes(r.mode)&&!r.memberId)return {mode:r.mode,transactionId:r.transactionId};
+  if(ID.test(r.memberId))return {mode:r.mode==='CLASS_RENEW'?'CLASS_RENEW':'GYM_RENEW',memberId:r.memberId,transactionId:r.transactionId};
+  return null;
+ }catch(e){return null;}
 }
 let unresolved=readMarker();
 function setMarker(r){
  unresolved=r;
- try{if(r)sessionStorage.setItem(MARKER_KEY,JSON.stringify(r));else sessionStorage.removeItem(MARKER_KEY);}catch(e){}
+ try{
+  if(r){const value=JSON.stringify(r);sessionStorage.setItem(MARKER_KEY,value);return sessionStorage.getItem(MARKER_KEY)===value;}
+  sessionStorage.removeItem(MARKER_KEY);return !sessionStorage.getItem(MARKER_KEY);
+ }catch(e){return false;}
+}
+function writeEnabled(m=mode){
+ return !!(config?.gateway===GATEWAY&&Object.prototype.hasOwnProperty.call(TITLES,m)&&
+   (m.endsWith('_RENEW')?config.renewalWriteEnabled===true:config.newWriteEnabled===true));
 }
 function canSave(){
- return !!(auth&&config?.gateway===GATEWAY&&config.renewalWriteEnabled===true&&renew()&&
-   reviewed&&reviewed.mode===mode&&reviewed.payload.memberId===selected?.member?.memberId&&!selected.blocked&&
+ return !!(auth&&writeEnabled()&&reviewed&&reviewed.mode===mode&&
+   (!renew()||reviewed.payload.memberId===selected?.member?.memberId&&selected&&!selected.blocked)&&
    !pending&&!writeInFlight&&!photoBusy&&!unresolved&&el('confirm').checked);
 }
 const renew=()=>mode.endsWith('_RENEW'),cl=()=>mode.startsWith('CLASS_');
@@ -2180,11 +2193,11 @@ function reqId(){return Array.from(crypto.getRandomValues(new Uint8Array(16)),b=
 async function rpc(op,raw,a,signal,m=mode){
  if(!safeEndpoint())throw Error('Buka link GitHub Pages SANDBOX yang benar. Jangan gunakan Production.');
  if(!['init','search','detail','preview','submit'].includes(op))throw Error('Aksi tidak diizinkan.');
- if(op==='submit'&&(!writeInFlight||!m.endsWith('_RENEW')||config?.gateway!==GATEWAY||config.renewalWriteEnabled!==true||raw?.paymentConfirmed!==true))throw Error('Penyimpanan masih terkunci.');
+ if(op==='submit'&&(!writeInFlight||!writeEnabled(m)||raw?.paymentConfirmed!==true))throw Error('Penyimpanan masih terkunci.');
  const id=reqId(),body=new URLSearchParams({action:'PORTAL_MEMBERSHIP_V44',op,mode:m,adminName:a.adminName,pin:a.pin,payload:JSON.stringify(raw),requestId:id});
  const r=await fetch(API_URL,{method:'POST',credentials:'omit',redirect:'follow',body,signal});
  if(!r.ok)throw Error('Koneksi gagal. Periksa deployment SANDBOX.');
- if(!String(r.headers.get('content-type')||'').toLowerCase().includes('json'))throw Error('Backend renewal belum terpasang. Periksa deployment SANDBOX.');
+ if(!String(r.headers.get('content-type')||'').toLowerCase().includes('json'))throw Error('Backend membership belum terpasang. Periksa deployment SANDBOX.');
  const result=await r.json();
  if(!result||result.api!=='MK_PORTAL_MEMBERSHIP_V44'||result.requestId!==id)throw Error('Respons bukan layanan Membership SANDBOX. Periksa deployment.');
  if(result.ok!==true){
@@ -2193,7 +2206,12 @@ async function rpc(op,raw,a,signal,m=mode){
   const e=Error(known.includes(result.code)?String(result.message||'Operasi ditolak.').slice(0,240):codes[result.code]||'Akses membership ditolak.');
   e.code=result.code;throw e;
  }
- if(result.gateway!==GATEWAY)throw Error('Versi backend renewal belum sesuai. Update deployment SANDBOX.');
+ if(result.gateway!==GATEWAY)throw Error('Versi backend membership belum sesuai. Update deployment SANDBOX.');
+ if(op!=='submit'){
+  if(typeof result.newWriteEnabled!=='boolean'||typeof result.renewalWriteEnabled!=='boolean'||result.writeEnabled!==false)
+   throw Error('Gateway NEW 7F.6C belum terhubung. Update deployment SANDBOX.');
+  if(config){config.newWriteEnabled=result.newWriteEnabled;config.renewalWriteEnabled=result.renewalWriteEnabled;}
+ }
  return result;
 }
 function options(id,list,placeholder){
@@ -2218,13 +2236,13 @@ function controls(){
  const busy=!!pending||writeInFlight,ready=!!config&&!!auth&&(!renew()||!!selected&&!selected.blocked&&(cl()||selected.packages?.length>0));
  for(const id of ['admin','pin','auth-btn','search','search-btn','logout'])el(id).disabled=busy;
  el('fields').disabled=busy||!ready;el('preview').disabled=busy||photoBusy||!ready;
- const enabled=renew()&&config?.gateway===GATEWAY&&config.renewalWriteEnabled===true;
- el('gateway').textContent=config?.gateway===GATEWAY?'Backend Renewal terhubung · Simpan '+(config.renewalWriteEnabled?'dummy aktif':'terkunci'):'';
- el('lock-message').textContent=enabled?'Hanya transaksi dummy TEST7C SANDBOX. Tidak ada pembayaran sungguhan.':renew()?'Penyimpanan renewal masih terkunci.':'Registrasi member baru masih preview saja.';
+ const enabled=writeEnabled();
+ el('gateway').textContent=config?.gateway===GATEWAY?'Backend Membership 7F.6C terhubung · NEW: '+(config.newWriteEnabled?'dummy aktif':'terkunci')+' · Renewal: '+(config.renewalWriteEnabled?'dummy aktif':'terkunci'):'';
+ el('lock-message').textContent=enabled?'Hanya transaksi dummy TEST7C SANDBOX. Tidak ada pembayaran sungguhan.':renew()?'Penyimpanan renewal masih terkunci.':'Penyimpanan member baru masih terkunci.';
  show('confirm-wrap',!!(enabled&&reviewed&&!unresolved));el('confirm').disabled=busy;
- el('save').textContent=writeInFlight?'MENYIMPAN…':enabled?'SIMPAN RENEWAL DUMMY':'SIMPAN TERKUNCI';
+ el('save').textContent=writeInFlight?'MENYIMPAN…':enabled?(renew()?'SIMPAN RENEWAL DUMMY':'SIMPAN MEMBER BARU DUMMY'):'SIMPAN TERKUNCI';
  el('save').disabled=!canSave();
- el('uncertain').textContent=unresolved?'Status simpan belum terverifikasi untuk '+unresolved.memberId+' · Ref '+unresolved.transactionId+'. Jangan ulangi pembayaran. Periksa RENEWAL_QUEUE_V44 dan MEMBERSHIP bersama Owner.':'';
+ el('uncertain').textContent=unresolved?'Status simpan belum terverifikasi'+(unresolved.memberId?' untuk '+unresolved.memberId:'')+' · Ref '+unresolved.transactionId+'. Jangan ulangi pembayaran. Periksa '+(unresolved.mode.endsWith('_NEW')?'REGISTRATION_JOURNAL_V44':'RENEWAL_QUEUE_V44')+' dan MEMBERSHIP bersama Owner.':'';
  show('uncertain',!!unresolved);
  host.querySelectorAll('[data-m7-mode]').forEach(b=>{b.disabled=busy;b.setAttribute('aria-pressed',String(b.dataset.m7Mode===mode));});
  el('results').querySelectorAll('button').forEach(b=>b.disabled=busy);
@@ -2277,7 +2295,7 @@ async function run(op,raw,onSuccess,a=auth,m=mode){
  finally{clearTimeout(timer);if(ticket===epoch){pending=null;controls();}}
 }
 function validateConfig(r){
- if(r.gateway!==GATEWAY||typeof r.renewalWriteEnabled!=='boolean'||r.writeEnabled!==false||!/^\d{4}-\d{2}-\d{2}$/.test(r.today)||!Array.isArray(r.regular)||!Array.isArray(r.classes)||
+ if(r.gateway!==GATEWAY||typeof r.renewalWriteEnabled!=='boolean'||typeof r.newWriteEnabled!=='boolean'||r.writeEnabled!==false||!/^\d{4}-\d{2}-\d{2}$/.test(r.today)||!Array.isArray(r.regular)||!Array.isArray(r.classes)||
     r.regular.length!==5||!r.regular.every(p=>GYM_IDS.includes(p.packageId)&&p.memberType==='REGULAR GYM'&&Number.isSafeInteger(p.price))||
     !r.classes.length||!r.classes.every(c=>/^CLS-\d{3}$/.test(c.classId)&&Array.isArray(c.packages)&&Array.isArray(c.schedules)&&c.packages.every(p=>Object.prototype.hasOwnProperty.call(CLASS_LABELS,p.id)&&Number.isSafeInteger(p.price))))throw Error('Konfigurasi membership SANDBOX tidak sesuai.');
  return r;
@@ -2377,15 +2395,20 @@ function renderPreview(r,d){
  const p=r.preview;
  if(!p||p.ok!==true||!DUMMY.test(p.memberName)||![p.packagePrice,p.adminCharge,p.totalPayment].every(Number.isSafeInteger)||
     p.packagePrice<=0||p.adminCharge<0||p.totalPayment!==p.packagePrice+p.adminCharge||!r.quote||!/^\d{4}-\d{2}-\d{2}$/.test(p.expiryDate))throw Error('Rincian pembayaran tidak valid.');
- if(renew()&&(p.memberId!==d.memberId||!(/^[a-f0-9]{64}$/.test(r.quote))||!(/^[a-f0-9]{64}$/.test(p.fingerprint||''))||typeof p.scheduled!=='boolean'||p.effectiveStart!==d.startDate))throw Error('Rincian renewal tidak valid.');
- if(typeof r.renewalWriteEnabled==='boolean'&&config)config.renewalWriteEnabled=r.renewalWriteEnabled;
+ if(!/^[a-f0-9]{64}$/.test(r.quote)||p.startDate!==d.startDate||p.paymentMethod!==d.paymentMethod||p.packageId!==d.packageId)throw Error('Rincian tidak cocok dengan permintaan.');
+ if(renew()&&(p.memberId!==d.memberId||!(/^[a-f0-9]{64}$/.test(p.fingerprint||''))||typeof p.scheduled!=='boolean'||p.effectiveStart!==d.startDate))throw Error('Rincian renewal tidak valid.');
+ if(!renew()){
+  if(p.memberId||p.memberName.trim().replace(/\s+/g,' ').toUpperCase()!==d.memberName.trim().replace(/\s+/g,' ').toUpperCase()||
+    (cl()?(p.classId!==d.classId||!(/^[a-f0-9]{64}$/.test(p.fingerprint||''))):!!p.fingerprint))throw Error('Rincian registrasi baru tidak valid.');
+ }
  const items=[['Nama',p.memberName],['Paket',p.packageName],['Mulai',p.startDate],['Expired',p.expiryDate],['Metode',p.paymentMethod]];
- if(p.memberId||p.memberIdPreview)items.unshift(['Member ID',p.memberId||p.memberIdPreview+' (preview)']);
+ if(renew()&&p.memberId)items.unshift(['Member ID',p.memberId]);
+ if(!renew())items.unshift(['Member ID','Dialokasikan saat simpan']);
  if(renew())items.push(['Paket sebelumnya',p.previousPackage],['Expired periode lama',p.previousExpiry],['Aktivasi',p.scheduled?'TERJADWAL — '+p.effectiveStart:'BERLAKU LANGSUNG']);
  if(p.className)items.push(['Kelas',p.className+' · '+p.instructor],['Kuota mingguan',p.weeklyLimit==null?'Unlimited':p.weeklyLimit+' sesi'],['Total kuota',p.totalQuota==null?'Unlimited':p.totalQuota+' sesi'],['Akses Gym',p.gymAccess?'Ya':'Tidak']);
  el('lines').replaceChildren();for(const [k,v] of items){const line=document.createElement('div'),l=document.createElement('span'),b=document.createElement('b');line.className='m7-line';l.textContent=k;b.textContent=String(v??'—');line.append(l,b);el('lines').append(line);}
  el('price').textContent=money(p.packagePrice);el('fee').textContent=money(p.adminCharge);el('total').textContent=money(p.totalPayment);show('empty',false);show('summary',true);
- if(renew())reviewed={mode,payload:Object.freeze({...d}),quote:r.quote,fingerprint:p.fingerprint,expiryDate:p.expiryDate,scheduled:p.scheduled};
+ reviewed={mode,payload:Object.freeze({...d}),quote:r.quote,fingerprint:p.fingerprint||'',expiryDate:p.expiryDate,scheduled:p.scheduled};
  el('confirm').checked=false;controls();
  note('Preview berhasil. Belum ada transaksi atau data yang disimpan.','good');
  if(window.innerWidth<821)el('pay').scrollIntoView({block:'start',behavior:'smooth'});
@@ -2399,16 +2422,23 @@ el('save').addEventListener('click',async()=>{
  if(!canSave()||!view())return;
  const review=reviewed,a=auth,m=mode,expected='TRX-'+review.payload.requestId;
  const body={...review.payload,quote:review.quote,fingerprint:review.fingerprint,paymentConfirmed:true};
- setMarker({memberId:review.payload.memberId,transactionId:expected});
+ const isRenew=m.endsWith('_RENEW');
+ if(!setMarker({mode:m,...(isRenew?{memberId:review.payload.memberId}:{}),transactionId:expected})){
+  invalidate();controls();note('Penyimpanan referensi lokal gagal. Tidak ada request dikirim. Hubungi Owner.','bad');return;
+ }
  writeInFlight=true;controls();note('Menyimpan transaksi simulasi… Jangan tutup halaman atau ulangi pembayaran.');
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),90000);
  try{
    const r=await rpc('submit',body,a,controller.signal,m);
-   if(!['PENDING','ACTIVATED'].includes(r.code)||r.transactionId!==expected||r.memberId!==review.payload.memberId||
-     r.startDate!==review.payload.startDate||r.expiryDate!==review.expiryDate||typeof r.scheduled!=='boolean')throw Error('Hasil simpan belum terverifikasi.');
-   setMarker(null);
-   clearSelection();el('results').replaceChildren();
-   if(view())note('Renewal '+(r.code==='PENDING'?'TERSIMPAN · TERJADWAL':'TERSIMPAN · AKTIF')+' — '+r.memberId+' · '+r.startDate+' – '+r.expiryDate+' · Ref '+r.transactionId,'good');
+   if(r.transactionId!==expected||r.startDate!==review.payload.startDate||r.expiryDate!==review.expiryDate||
+     (isRenew?(!['PENDING','ACTIVATED'].includes(r.code)||r.memberId!==review.payload.memberId||r.scheduled!==review.scheduled):
+       (r.code!=='REGISTERED'||!ID.test(r.memberId)||r.photoSaved!==!!review.payload.photoData)))throw Error('Hasil simpan belum terverifikasi.');
+   if(!setMarker(null)){unresolved={mode:m,...(isRenew?{memberId:review.payload.memberId}:{}),transactionId:expected};throw Error('Referensi lokal tidak dapat dibersihkan.');}
+   writeInFlight=false;
+   if(isRenew){clearSelection();el('results').replaceChildren();}
+   else if(view()&&config&&auth){resetMode(m);el('name').value='';el('phone').value='';el('notes').value='';el('method').value='';}
+   const label=isRenew?'Renewal '+(r.code==='PENDING'?'TERSIMPAN · TERJADWAL':'TERSIMPAN · AKTIF'):'Member baru TERSIMPAN';
+   if(view())note(label+' — '+r.memberId+' · '+r.startDate+' – '+r.expiryDate+' · Ref '+r.transactionId,'good');
  }catch(e){
    // Even a fetch timeout/abort is not proof that the server did not commit.
    // Do not resend, create a new request ID, or auto-clear the review marker.
@@ -2419,10 +2449,10 @@ el('save').addEventListener('click',async()=>{
 for(const tile of document.querySelectorAll('.tile[data-page="membership"]')){
  const title=tile.querySelector('b')?.textContent||'';
  tile.addEventListener('click',()=>{wantedMode=/perpanjang/i.test(title)?'GYM_RENEW':'GYM_NEW';},true);
- const span=tile.querySelector('span');if(span)span.textContent='Gym & Kelas · preview SANDBOX';
+ const span=tile.querySelector('span');if(span)span.textContent='Gym & Kelas · SANDBOX';
 }
 const banner=document.querySelector('.sandbox-banner')||document.querySelector('.banner')||document.querySelector('.main > .notice');
-if(banner&&banner.textContent.includes('SANDBOX'))banner.textContent='SANDBOX · STEP 7F.5K — Scanner, Data & Kartu Member, dan Renewal Membership dummy.';
+if(banner&&banner.textContent.includes('SANDBOX'))banner.textContent='SANDBOX · STEP 7F.6D — Scanner, Data & Kartu Member, Membership dummy.';
 function syncPage(){
  const now=view();
  if(now&&!active){active=true;copyCredentials();controls();}
@@ -2435,6 +2465,6 @@ window.addEventListener('pagehide',clearAll);
 clearAll();syncPage();
 })();
 </script>
-<!-- END MK GYM STEP 7F.5K -->
+<!-- END MK GYM STEP 7F.6D -->
 
 </body></html>
