@@ -199,30 +199,9 @@ function jsonpResult(requestId,resultKey,timeoutMs=8000){
   const url=new URL(API_URL);url.searchParams.set('action','result');url.searchParams.set('requestId',requestId);url.searchParams.set('resultKey',resultKey);url.searchParams.set('callback',cb);script.src=url.toString();document.head.appendChild(script);
  });
 }
-
 async function waitForResult(id,key){
-  const deadline = Date.now() + 40000;
-
-  while(Date.now() < deadline){
-    try{
-      const remaining = deadline - Date.now();
-      const data = await jsonpResult(
-        id,key,Math.min(8000,remaining)
-      );
-
-      if(data && !data.pending) return data;
-    }catch(error){
-      // Ulangi pengambilan hasil, bukan absensi.
-    }
-
-    if(Date.now() < deadline){
-      await new Promise(r=>setTimeout(r,1000));
-    }
-  }
-
-  throw new Error('Hasil belum diterima.');
-}
-
+ const start=Date.now();while(Date.now()-start<40000){
+  const data=await jsonpResult(id,key);if(data&&!data.pending)return data;await new Promise(r=>setTimeout(r,1000));
  }
  throw new Error('Hasil belum diterima.');
 }
@@ -233,21 +212,8 @@ async function request(command,token,sid=''){
  body.set('requestId',id);body.set('resultKey',key);body.set('qrToken',token);body.set('pin',$('pin').value.trim());
  body.set('adminName',$('admin').value.trim()||'Admin');body.set('command',command);if(sid)body.set('sessionId',sid);
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),45000);
- 
-try{
-  await fetch(API_URL,{
-    method:'POST',
-    mode:'no-cors',
-    body,
-    signal:controller.signal
-  });
-}catch(error){
-  // POST mungkin sudah diproses server.
-  // Tetap periksa hasil dengan request ID yang sama.
-}finally{
-  clearTimeout(timer);
-}
-
+ try{await fetch(API_URL,{method:'POST',mode:'no-cors',body,signal:controller.signal});}
+ finally{clearTimeout(timer);}
  const data=await waitForResult(id,key);
  if(!data||typeof data.ok!=='boolean')throw new Error('Respons server tidak valid.');
  if(data.code==='INVALID_PIN'||data.code==='RATE_LIMIT'||data.code==='NOT_CONFIGURED'){$('pin').value='';resetSessions();}
