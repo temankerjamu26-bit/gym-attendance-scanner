@@ -200,8 +200,13 @@ function jsonpResult(requestId,resultKey,timeoutMs=8000){
  });
 }
 async function waitForResult(id,key){
- const start=Date.now();while(Date.now()-start<40000){
-  const data=await jsonpResult(id,key);if(data&&!data.pending)return data;await new Promise(r=>setTimeout(r,1000));
+ const deadline=Date.now()+40000;
+ while(Date.now()<deadline){
+  try{
+   const data=await jsonpResult(id,key,Math.min(8000,deadline-Date.now()));
+   if(data&&!data.pending)return data;
+  }catch(error){ /* Retry result lookup only. */ }
+  if(Date.now()<deadline)await new Promise(r=>setTimeout(r,1000));
  }
  throw new Error('Hasil belum diterima.');
 }
@@ -213,6 +218,7 @@ async function request(command,token,sid=''){
  body.set('adminName',$('admin').value.trim()||'Admin');body.set('command',command);if(sid)body.set('sessionId',sid);
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),45000);
  try{await fetch(API_URL,{method:'POST',mode:'no-cors',body,signal:controller.signal});}
+ catch(error){ /* POST may have committed; poll same request. */ }
  finally{clearTimeout(timer);}
  const data=await waitForResult(id,key);
  if(!data||typeof data.ok!=='boolean')throw new Error('Respons server tidak valid.');
@@ -241,6 +247,10 @@ async function handleScan(token){
   if(!(await stopScanner()))return;
   const data=await request(currentMode==='CLASS'?'CLASS_SCAN':'GYM',token,sid);
   if(!data.code||data.code==='SYSTEM_ERROR')throw new Error('Status tidak pasti.');
+  if(currentMode==='GYM' && data.ok===false && data.code==='EXPIRED'){
+   showResult(false,'MEMBERSHIP EXPIRED',(data.name?data.name+' · ':'')+'Akses ditolak. Silakan perpanjang membership.');
+   return;
+  }
   let message=data.status||data.message||'';
   if(currentMode==='CLASS'&&data.ok){
    if(data.code!=='HADIR')throw new Error('Respons bukan absensi kelas.');
